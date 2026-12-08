@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getTokenFromHeaders, verifyToken } from "./src/lib/auth/session";
+import { getTokenFromHeaders, verifyToken } from "./lib/auth/session";
 
 export const config = {
   matcher: ["/organiser", "/organiser/:path*", "/my-registrations", "/my-registrations/:path*"],
 };
 
-export async function middleware(request: Request) {
+export async function proxy(request: Request) {
   const token = getTokenFromHeaders(request.headers);
   if (!token) {
     return NextResponse.redirect(new URL("/login", request.url));
