@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  ORGANISER
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum RegistrationStatus {
+  REGISTERED
+  CANCELLED
+}
+
+enum Category {
+  TECH
+  CULTURAL
+  SPORTS
+  WORKSHOP
+  CAREER
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  passwordHash  String
+  role          Role     @default(STUDENT)
+  createdAt     DateTime @default(now())
+  events        Event[]
+  registrations Registration[]
+}
+
+model Event {
+  id            String      @id @default(cuid())
+  title         String
+  description   String
+  category      Category
+  venue         String
+  startsAt      DateTime
+  capacity      Int
+  status        EventStatus @default(DRAFT)
+  createdById   String
+  createdBy     User        @relation(fields: [createdById], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  registrations Registration[]
+
+  @@index([status, startsAt])
+  @@index([createdById])
+}
+
+model Registration {
+  id          String             @id @default(cuid())
+  userId      String
+  eventId     String
+  status      RegistrationStatus @default(REGISTERED)
+  createdAt   DateTime           @default(now())
+  cancelledAt DateTime?
+  user        User   @relation(fields: [userId], references: [id])
+  event       Event  @relation(fields: [eventId], references: [id])
+
+  @@unique([userId, eventId])
+  @@index([eventId, status])
+}
