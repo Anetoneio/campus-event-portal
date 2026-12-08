@@ -19,7 +19,7 @@ Next.js (App Router) · TypeScript · Tailwind · PostgreSQL (Neon) · Prisma ·
 1. `git clone <repo> && cd <repo>`
 2. `npm install`
 3. Copy `.env.example` to `.env` and fill in values (see below)
-4. `npx prisma migrate dev` then `npm run db:seed`
+4. `npx prisma migrate dev` then `npx prisma generate` then `npm run db:seed`
 5. `npm run dev` and open http://localhost:3000
 
 ### Environment variables
