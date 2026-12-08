@@ -12,9 +12,9 @@
 - @types/pg: TypeScript types for pg (MIT) — ^8.23.1
 - dotenv: load .env in prisma.config.ts (MIT) — ^18.0.10
 - bcryptjs: password hashing (MIT) — ^3.0.3
-- Zod: input validation (MIT)
-- jose: JWT signing/verification (MIT)
-- Vitest: test runner (MIT)
+- Zod: input validation (MIT) — ^4.6.7
+- jose: JWT signing/verification (MIT) — ^6.3.1
+- Vitest: test runner (MIT) — ^4.1.12
 - tsx: TypeScript execution for seeding (MIT) — ^4.23.15
 - Vercel: deployment
 

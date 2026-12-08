@@ -20,7 +20,7 @@ Browser
   |  (pages: HTML from server components; mutations: fetch to /api)
   v
 Next.js on Vercel
-  +-- middleware.ts ......... coarse gate: redirects anonymous users away from /organiser, /my-registrations
+  +-- src/proxy.ts ......... coarse gate: redirects anonymous users away from /organiser, /my-registrations
   +-- app/ pages ............ server components call services directly to read data
   +-- app/api/** handlers ... thin: guard -> Zod validate -> service -> JSON response
   |         |
@@ -75,7 +75,7 @@ src/
     auth/guards.ts           requireUser, requireRole
     validation/              auth.ts, event.ts, query.ts (Zod schemas)
   server/services/           authService.ts, eventService.ts, registrationService.ts
-  middleware.ts
+  src/proxy.ts
 tests/
   unit/        validation schemas
   integration/ services against TEST_DATABASE_URL
