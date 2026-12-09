@@ -1,22 +1,17 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "../../src/generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
 
-// Tests run against TEST_DATABASE_URL only; DATABASE_URL stays untouched.
-// Mirror the adapter pattern used by src/lib/db.ts and prisma/seed.ts.
-const adapter = new PrismaPg({
-  connectionString: process.env.TEST_DATABASE_URL!,
-  connectionTimeoutMillis: 5000,
-  max: 5,
-});
+// Reuse the app's Prisma client (src/lib/db) so test fixtures and service reads
+// hit the exact same client instance. Vitest runs test files serially
+// (maxThreads: 1), so there is no cross-file state leakage.
+import { db } from "../../src/lib/db";
 
-export const testDb = new PrismaClient({ adapter });
+export { db };
 
 export async function resetDb() {
-  await testDb.registration.deleteMany({});
-  await testDb.event.deleteMany({});
-  await testDb.user.deleteMany({});
+  await db.registration.deleteMany({});
+  await db.event.deleteMany({});
+  await db.user.deleteMany({});
 }
 
 export async function createUser(data: {
@@ -27,12 +22,41 @@ export async function createUser(data: {
 } = {}) {
   const email = (data.email ?? `user-${Date.now()}@example.test`).toLowerCase();
   const passwordHash = await bcrypt.hash(data.password ?? "Password1", 10);
-  return testDb.user.create({
+  return db.user.create({
     data: {
       name: data.name ?? "Test User",
       email,
       passwordHash,
       role: data.role ?? "STUDENT",
+    },
+  });
+}
+
+/** Fixture helper for directory tests. Mirrors seed.ts style (plain enum strings). */
+export async function createEvent(data: {
+  title?: string;
+  description?: string;
+  category?: "TECH" | "CULTURAL" | "SPORTS" | "WORKSHOP" | "CAREER";
+  venue?: string;
+  startsAt?: Date;
+  capacity?: number;
+  status?: "DRAFT" | "PUBLISHED";
+  createdById?: string;
+} = {}) {
+  const organiserId =
+    data.createdById ?? (await createUser({ role: "ORGANISER" })).id;
+  const NOW = new Date();
+  return db.event.create({
+    data: {
+      title: data.title ?? "Sample Event",
+      description: data.description ?? "A sample event description.",
+      category: data.category ?? "TECH",
+      venue: data.venue ?? "Hall A",
+      startsAt:
+        data.startsAt ?? new Date(NOW.getTime() + 7 * 24 * 60 * 60 * 1000),
+      capacity: data.capacity ?? 10,
+      status: data.status ?? "PUBLISHED",
+      createdById: organiserId,
     },
   });
 }

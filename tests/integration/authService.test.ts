@@ -1,12 +1,9 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { resetDb, createUser, testDb } from "../helpers/db";
+import { beforeEach, describe, expect, it } from "vitest";
+import { resetDb, createUser, db } from "../helpers/db";
 import { authService } from "../../src/server/services/authService";
 
 describe("authService", () => {
   beforeEach(resetDb);
-  afterAll(async () => {
-    await testDb.$disconnect();
-  });
 
   const base = { name: "Ada", email: "ada@example.test", password: "Abc12345" };
 
@@ -28,7 +25,7 @@ describe("authService", () => {
   it("AUTH-03: a role sent by the client is ignored; user is STUDENT", async () => {
     const { user } = await authService.register({ ...base, role: "ORGANISER" });
     expect(user.role).toBe("STUDENT");
-    const fromDb = await testDb.user.findUnique({ where: { id: user.id } });
+    const fromDb = await db.user.findUnique({ where: { id: user.id } });
     expect(fromDb?.role).toBe("STUDENT");
   });
 
