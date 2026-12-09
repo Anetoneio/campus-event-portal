@@ -34,6 +34,9 @@ export function handle(handler: RouteHandler): RouteHandler {
       if (err instanceof AppError) {
         return fail(err.code, err.message, err.status, err.fields);
       }
+      if (err instanceof SyntaxError) {
+        return fail("VALIDATION_ERROR", "Invalid JSON body.", 400);
+      }
       if (err instanceof ZodError) {
         const fields: Record<string, string> = {};
         for (const issue of err.issues) {
