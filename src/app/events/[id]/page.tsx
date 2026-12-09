@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { verifyToken } from "@/lib/auth/session";
 import { eventService } from "@/server/services/eventService";
 import { AppError } from "@/lib/errors";
+import RegisterButton from "@/components/RegisterButton";
 
 export default async function EventDetailPage({
   params,
@@ -14,9 +15,13 @@ export default async function EventDetailPage({
   const cookieStore = await cookies();
   const token = cookieStore.get("session")?.value;
   let viewerUserId: string | undefined;
+  let viewerRole: string | undefined;
   if (token) {
     const session = await verifyToken(token);
-    if (session) viewerUserId = session.userId;
+    if (session) {
+      viewerUserId = session.userId;
+      viewerRole = session.role;
+    }
   }
 
   let event: Awaited<ReturnType<typeof eventService.getEventById>>;
@@ -37,6 +42,7 @@ export default async function EventDetailPage({
   }
 
   const full = event.seatsLeft <= 0;
+  const closed = new Date(event.startsAt) <= new Date();
 
   return (
     <article className="max-w-2xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
@@ -61,16 +67,16 @@ export default async function EventDetailPage({
         </span>
       </div>
 
-      {/* Placeholder action area — no register logic yet (Phase 4). */}
       <div className="mt-8 rounded-lg border border-gray-200 bg-white p-6">
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">Register</h3>
-        <p className="text-sm text-gray-600">Registration opens in Phase 4.</p>
-        <button
-          disabled
-          className="mt-3 rounded-lg bg-gray-300 px-5 py-3 text-sm font-medium text-gray-600 cursor-not-allowed"
-        >
-          {full ? "Event full" : "Register (Phase 4)"}
-        </button>
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">Registration</h3>
+        <RegisterButton
+          eventId={event.id}
+          isSignedIn={Boolean(viewerUserId)}
+          userRole={viewerRole}
+          isRegistered={Boolean(event.myRegistration)}
+          isFull={full}
+          isClosed={closed}
+        />
       </div>
     </article>
   );

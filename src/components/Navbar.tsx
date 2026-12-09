@@ -40,6 +40,11 @@ export default function Navbar() {
           </Link>
           {user ? (
             <>
+              {user.role === "STUDENT" && (
+                <Link href="/my-registrations" className="text-sm font-medium hover:underline">
+                  My registrations
+                </Link>
+              )}
               <span className="text-sm text-muted-foreground">{user.email}</span>
               <button
                 onClick={signOut}

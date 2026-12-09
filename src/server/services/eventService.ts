@@ -65,14 +65,14 @@ export const eventService = {
     };
   },
 
-  /** Get a single event with seatsLeft. Drafts (BR-7) are 404 unless the viewer is the owner. */
+  /** Get a single event with seatsLeft and optional myRegistration. Drafts (BR-7) are 404 unless the viewer is the owner. */
   async getEventById(id: string, viewerUserId?: string) {
     const event = await db.event.findUnique({
       where: { id },
       include: {
         registrations: {
           where: { status: RegistrationStatus.REGISTERED },
-          select: { id: true },
+          select: { id: true, userId: true, status: true, createdAt: true },
         },
       },
     });
@@ -83,6 +83,16 @@ export const eventService = {
       throw new AppError("NOT_FOUND", "Event not found.", 404);
     }
     const { registrations, ...rest } = event;
-    return { ...rest, seatsLeft: rest.capacity - registrations.length };
+    const ownReg = viewerUserId
+      ? registrations.find((r) => r.userId === viewerUserId) ?? null
+      : null;
+    const myRegistration = ownReg
+      ? { id: ownReg.id, status: ownReg.status, createdAt: ownReg.createdAt }
+      : null;
+    return {
+      ...rest,
+      seatsLeft: rest.capacity - registrations.length,
+      myRegistration,
+    };
   },
 };

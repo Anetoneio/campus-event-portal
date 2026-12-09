@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { AppError } from "./errors";
@@ -29,6 +30,7 @@ export function handle(handler: RouteHandler): RouteHandler {
     try {
       return await handler(request);
     } catch (err) {
+      unstable_rethrow(err);
       if (err instanceof AppError) {
         return fail(err.code, err.message, err.status, err.fields);
       }
