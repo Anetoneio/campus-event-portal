@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { verifyToken } from "@/lib/auth/session";
 import { authService } from "@/server/services/authService";
 
@@ -13,6 +14,8 @@ export type OrganiserPageAuth =
  * so stale JWTs cannot retain organiser access.
  */
 export async function requireOrganiserPage(): Promise<OrganiserPageAuth> {
+  // Opt out of partial-prefetch prerendering before verifyToken() checks JWT expiry (Date.now()).
+  await connection();
   const cookieStore = await cookies();
   const token = cookieStore.get("session")?.value;
   const session = token ? await verifyToken(token) : null;

@@ -5,6 +5,7 @@ import CategoryChips from "../components/CategoryChips";
 import EventCard from "../components/EventCard";
 import EmptyState from "../components/EmptyState";
 import Link from "next/link";
+import { connection } from "next/server";
 
 const PAGE_SIZE = 12;
 
@@ -26,6 +27,8 @@ export default async function DirectoryPage({
     ? parsed.data
     : { q: "", category: undefined, page: 1 };
 
+  // Opt into request-time rendering so listPublicEvents() evaluates new Date() per request (BR-1).
+  await connection();
   const { events, total } = await eventService.listPublicEvents(input);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hasPrev = input.page > 1;
