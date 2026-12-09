@@ -30,11 +30,11 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-20 border-b bg-background/95 backdrop-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between p-4 lg:p-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 p-4 lg:p-6">
         <Link href="/" className="font-semibold text-lg tracking-tight">
           Campus Event Portal
         </Link>
-        <div className="hidden lg:flex items-center space-x-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 lg:gap-x-6">
           <Link href="/" className="text-sm font-medium hover:underline">
             Home
           </Link>
@@ -45,7 +45,12 @@ export default function Navbar() {
                   My registrations
                 </Link>
               )}
-              <span className="text-sm text-muted-foreground">{user.email}</span>
+              {user.role === "ORGANISER" && (
+                <Link href="/organiser" className="text-sm font-medium hover:underline">
+                  Dashboard
+                </Link>
+              )}
+              <span className="hidden sm:inline text-sm text-muted-foreground">{user.email}</span>
               <button
                 onClick={signOut}
                 className="text-sm font-medium underline underline-offset-4 text-destructive hover:text-destructive"

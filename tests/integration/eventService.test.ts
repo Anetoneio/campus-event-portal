@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetDb, createUser, createEvent, db } from "../helpers/db";
 import { eventService } from "../../src/server/services/eventService";
+import { registrationService } from "../../src/server/services/registrationService";
 
 describe("eventService (DIR-01..04)", () => {
   beforeEach(resetDb);
@@ -162,5 +163,231 @@ describe("eventService (DIR-01..04)", () => {
     const event = await eventService.getEventById(published.id, undefined);
     expect(event.title).toBe("Future Published");
     expect(typeof event.seatsLeft).toBe("number");
+  });
+});
+
+describe("eventService organiser methods (CAP-04..05, ownership, publish, concurrency)", () => {
+  beforeEach(resetDb);
+
+  const future = (days = 7) => new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  const past = () => new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+  it("createEvent creates a DRAFT event owned by organiser and listOrganiserEvents returns all statuses", async () => {
+    const org = await createUser({ role: "ORGANISER", email: "org-create@example.test" });
+    const otherOrg = await createUser({ role: "ORGANISER", email: "other-org@example.test" });
+
+    const created = await eventService.createEvent(
+      {
+        title: "Organiser Draft",
+        description: "A brand new draft event for testing.",
+        category: "WORKSHOP",
+        venue: "Room 101",
+        startsAt: future(10).toISOString(),
+        capacity: 25,
+      },
+      org.id
+    );
+    expect(created.status).toBe("DRAFT");
+    expect(created.createdById).toBe(org.id);
+
+    const pub = await createEvent({
+      title: "Earlier Published",
+      startsAt: future(2),
+      capacity: 10,
+      status: "PUBLISHED",
+      createdById: org.id,
+    });
+    await createEvent({
+      title: "Other Organiser Event",
+      startsAt: future(3),
+      capacity: 10,
+      status: "PUBLISHED",
+      createdById: otherOrg.id,
+    });
+
+    const student = await createUser({ email: "stud-count@example.test" });
+    await registrationService.register(student.id, pub.id);
+
+    const list = await eventService.listOrganiserEvents(org.id);
+    expect(list.map((e) => e.id)).toEqual([pub.id, created.id]);
+    expect(list[0].registeredCount).toBe(1);
+    expect(list[0].seatsLeft).toBe(9);
+    expect(list[1].registeredCount).toBe(0);
+    expect(list[1].seatsLeft).toBe(25);
+  });
+
+  it("CAP-04: updateEvent rejects capacity below active registrations with CAPACITY_BELOW_REGISTRATIONS", async () => {
+    const org = await createUser({ role: "ORGANISER", email: "cap04@example.test" });
+    const s1 = await createUser({ email: "cap04-s1@example.test" });
+    const s2 = await createUser({ email: "cap04-s2@example.test" });
+    const event = await createEvent({
+      capacity: 5,
+      startsAt: future(),
+      status: "PUBLISHED",
+      createdById: org.id,
+    });
+    await registrationService.register(s1.id, event.id);
+    await registrationService.register(s2.id, event.id);
+
+    await expect(
+      eventService.updateEvent(event.id, { capacity: 1 }, org.id)
+    ).rejects.toMatchObject({
+      code: "CAPACITY_BELOW_REGISTRATIONS",
+      status: 409,
+    });
+  });
+
+  it("CAP-05: updateEvent allows lowering capacity to exact active count and seatsLeft is 0", async () => {
+    const org = await createUser({ role: "ORGANISER", email: "cap05@example.test" });
+    const s1 = await createUser({ email: "cap05-s1@example.test" });
+    const s2 = await createUser({ email: "cap05-s2@example.test" });
+    const event = await createEvent({
+      capacity: 5,
+      startsAt: future(),
+      status: "PUBLISHED",
+      createdById: org.id,
+    });
+    await registrationService.register(s1.id, event.id);
+    await registrationService.register(s2.id, event.id);
+
+    const updated = await eventService.updateEvent(event.id, { capacity: 2 }, org.id);
+    expect(updated.capacity).toBe(2);
+
+    const detail = await eventService.getEventById(event.id, org.id);
+    expect(detail.seatsLeft).toBe(0);
+  });
+
+  it("updateEvent throws EVENT_CLOSED on a started event", async () => {
+    const org = await createUser({ role: "ORGANISER", email: "closed@example.test" });
+    const started = await createEvent({
+      capacity: 10,
+      startsAt: past(),
+      status: "PUBLISHED",
+      createdById: org.id,
+    });
+
+    await expect(
+      eventService.updateEvent(started.id, { title: "New Title" }, org.id)
+    ).rejects.toMatchObject({
+      code: "EVENT_CLOSED",
+      status: 422,
+    });
+  });
+
+  it("returns 403 FORBIDDEN for a second organiser on getOrganiserEvent, updateEvent, publishEvent, and listEventRegistrations", async () => {
+    const orgA = await createUser({ role: "ORGANISER", email: "orgA@example.test" });
+    const orgB = await createUser({ role: "ORGANISER", email: "orgB@example.test" });
+    const event = await createEvent({
+      capacity: 10,
+      startsAt: future(),
+      status: "DRAFT",
+      createdById: orgA.id,
+    });
+
+    await expect(eventService.getOrganiserEvent(event.id, orgB.id)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      status: 403,
+    });
+    await expect(
+      eventService.updateEvent(event.id, { title: "Hijack" }, orgB.id)
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      status: 403,
+    });
+    await expect(eventService.publishEvent(event.id, orgB.id)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      status: 403,
+    });
+    await expect(eventService.listEventRegistrations(event.id, orgB.id)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      status: 403,
+    });
+  });
+
+  it("publishEvent is idempotent when already PUBLISHED and rejects past date on DRAFT", async () => {
+    const org = await createUser({ role: "ORGANISER", email: "pub@example.test" });
+    const draft = await createEvent({
+      capacity: 10,
+      startsAt: future(),
+      status: "DRAFT",
+      createdById: org.id,
+    });
+
+    const first = await eventService.publishEvent(draft.id, org.id);
+    expect(first.status).toBe("PUBLISHED");
+
+    const second = await eventService.publishEvent(draft.id, org.id);
+    expect(second.status).toBe("PUBLISHED");
+    expect(second.id).toBe(first.id);
+
+    const pastDraft = await createEvent({
+      capacity: 10,
+      startsAt: past(),
+      status: "DRAFT",
+      createdById: org.id,
+    });
+    await expect(eventService.publishEvent(pastDraft.id, org.id)).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      status: 400,
+      fields: { startsAt: expect.any(String) },
+    });
+  });
+
+  it("listEventRegistrations excludes cancelled rows and never returns passwordHash", async () => {
+    const org = await createUser({ role: "ORGANISER", email: "regs-org@example.test" });
+    const activeStudent = await createUser({ name: "Active Student", email: "active@example.test" });
+    const cancelledStudent = await createUser({
+      name: "Cancelled Student",
+      email: "cancelled@example.test",
+    });
+    const event = await createEvent({
+      capacity: 10,
+      startsAt: future(),
+      status: "PUBLISHED",
+      createdById: org.id,
+    });
+
+    await registrationService.register(activeStudent.id, event.id);
+    await registrationService.register(cancelledStudent.id, event.id);
+    await registrationService.cancel(cancelledStudent.id, event.id);
+
+    const regs = await eventService.listEventRegistrations(event.id, org.id);
+    expect(regs).toHaveLength(1);
+    expect(regs[0]).toMatchObject({
+      name: "Active Student",
+      email: "active@example.test",
+    });
+    expect(regs[0].registeredAt).toBeInstanceOf(Date);
+    expect("passwordHash" in regs[0]).toBe(false);
+  });
+
+  it("concurrency: register vs updateEvent(capacity 1) serializes via FOR UPDATE", async () => {
+    const org = await createUser({ role: "ORGANISER", email: "conc-org@example.test" });
+    const s1 = await createUser({ email: "conc-s1@example.test" });
+    const s2 = await createUser({ email: "conc-s2@example.test" });
+    const event = await createEvent({
+      capacity: 2,
+      startsAt: future(),
+      status: "PUBLISHED",
+      createdById: org.id,
+    });
+    await registrationService.register(s1.id, event.id);
+
+    const results = await Promise.allSettled([
+      registrationService.register(s2.id, event.id),
+      eventService.updateEvent(event.id, { capacity: 1 }, org.id),
+    ]);
+
+    const rejected = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+    expect(rejected).toHaveLength(1);
+    expect(["CAPACITY_BELOW_REGISTRATIONS", "EVENT_FULL"]).toContain(
+      (rejected[0].reason as { code?: string }).code
+    );
+
+    const updatedEvent = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    const activeCount = await db.registration.count({
+      where: { eventId: event.id, status: "REGISTERED" },
+    });
+    expect(activeCount).toBeLessThanOrEqual(updatedEvent.capacity);
   });
 });
