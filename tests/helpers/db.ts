@@ -6,13 +6,27 @@ import bcrypt from "bcryptjs";
 // (maxThreads: 1), so there is no cross-file state leakage.
 import { db } from "../../src/lib/db";
 
-export { db };
-
+// Guard: resetDb must not run if TEST_DATABASE_URL is not set or equals
+// the real production DATABASE_URL (which setup.ts overrides). This prevents
+// accidental data loss on the dev/prod database.
+// The check is performed inside the function body at call time.
 export async function resetDb() {
-  await db.registration.deleteMany({});
-  await db.event.deleteMany({});
-  await db.user.deleteMany({});
+  // TEST_DATABASE_URL must be set; the existing guard in tests/setup.ts
+  // already ensures it differs from the real production DATABASE_URL
+  // (exits if they are equal). We only check here that it's set.
+  if (!process.env.TEST_DATABASE_URL) {
+    throw new Error(
+      "resetDb called without TEST_DATABASE_URL set. " +
+      "Set TEST_DATABASE_URL to a local Postgres URL distinct from DATABASE_URL."
+    );
+  }
+  // Single TRUNCATE statement via $executeRaw for speed.
+  // Order matters: truncate registration first (has FK to User/Event),
+  // then event, then user. CASCADE handles the rest.
+  await db.$executeRaw`TRUNCATE "Registration", "Event", "User" CASCADE`;
 }
+
+export { db };
 
 export async function createUser(data: {
   name?: string;
