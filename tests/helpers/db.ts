@@ -11,13 +11,29 @@ import { db } from "../../src/lib/db";
 // accidental data loss on the dev/prod database.
 // The check is performed inside the function body at call time.
 export async function resetDb() {
-  // TEST_DATABASE_URL must be set; the existing guard in tests/setup.ts
-  // already ensures it differs from the real production DATABASE_URL
-  // (exits if they are equal). We only check here that it's set.
   if (!process.env.TEST_DATABASE_URL) {
     throw new Error(
-      "resetDb called without TEST_DATABASE_URL set. " +
-      "Set TEST_DATABASE_URL to a local Postgres URL distinct from DATABASE_URL."
+      "resetDb called without TEST_DATABASE_URL set."
+    );
+  }
+  // Guard: TEST_DATABASE_URL must differ from the real production DATABASE_URL
+  // (captured before setup.ts overrides it). This prevents accidental data loss
+  // on the dev/prod database.
+  if (process.env.TEST_DATABASE_URL === process.env.REAL_DATABASE_URL) {
+    throw new Error(
+      "resetDb called without TEST_DATABASE_URL distinct from the real DATABASE_URL."
+    );
+  }
+  // Hostname must be localhost/127.0.0.1 or database name must contain "test".
+  // We parse the URL without logging any credentials.
+  const url = new URL(process.env.TEST_DATABASE_URL);
+  const allowHosts = ["localhost", "127.0.0.1"];
+  const allowHost = allowHosts.includes(url.hostname);
+  const allowDbName = url.pathname.includes("/") ? url.pathname.split("/")[1].includes("test") : url.pathname.includes("test");
+  if (!allowHost && !allowDbName) {
+    throw new Error(
+      "resetDb called with TEST_DATABASE_URL that does not appear to be a local test DB. " +
+      "Hostname must be localhost/127.0.0.1 or database name must contain 'test'."
     );
   }
   // Single TRUNCATE statement via $executeRaw for speed.
