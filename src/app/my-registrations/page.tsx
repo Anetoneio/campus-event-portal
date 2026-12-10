@@ -24,7 +24,7 @@ export default async function MyRegistrationsPage() {
 
   if (session.role !== "STUDENT") {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <Card className="p-8">
           <h1 className="text-xl font-bold text-text">Student registrations only</h1>
           <p className="mt-2 text-sm text-muted">
@@ -34,7 +34,7 @@ export default async function MyRegistrationsPage() {
             Back to events
           </Link>
         </Card>
-      </main>
+      </div>
     );
   }
 

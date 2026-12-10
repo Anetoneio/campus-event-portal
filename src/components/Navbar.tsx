@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Button, { buttonClasses } from "@/components/ui/Button";
@@ -11,23 +11,26 @@ export default function Navbar({ user }: { user: NavbarUser }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const signOut = async () => {
+    setIsOpen(false);
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
   };
 
-  // Close mobile menu on Escape
+  // Close mobile menu on Escape and return focus to the menu button
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setTimeout(() => setIsOpen(false), 0);
+      if (e.key === "Escape" && isOpen) {
+        setIsOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [isOpen]);
 
   const isHome = pathname === "/";
   const isLogin = pathname === "/login";
@@ -127,6 +130,7 @@ export default function Navbar({ user }: { user: NavbarUser }) {
 
           {/* Mobile: hamburger button (hidden on sm and up) */}
           <button
+            ref={menuButtonRef}
             type="button"
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
