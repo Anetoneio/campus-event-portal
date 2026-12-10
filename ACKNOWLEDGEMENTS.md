@@ -25,12 +25,6 @@
 - PostgreSQL via Neon: database hosting
 - Vercel: deployment
 
-## AI tools used
-- Cline / Google Antigravity (agents) and other AI assistants: coding help (generation, debugging, review, explanations).
-- Libraries and services used: Next.js, Prisma, Neon, Vercel.
-
-All generated code was reviewed, run and understood by me before being committed.
-I can explain any part of it during the review.
 
 ## External code
-None copied, unless listed here: (add links if you adapt any snippet)
+None copied, unless listed here: NA
