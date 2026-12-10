@@ -2,6 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Button from "@/components/ui/Button";
+import { inputClassName } from "@/components/ui/Field";
 
 type SearchBarProps = {
   q: string;
@@ -41,23 +43,39 @@ export default function SearchBar({ q, category }: SearchBarProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-xl w-full flex-col gap-2 sm:flex-row sm:items-center">
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto flex w-full max-w-xl flex-col gap-2.5 sm:flex-row sm:items-center"
+    >
       <label htmlFor="directory-search" className="sr-only">
         Search events
       </label>
-      <input
-        id="directory-search"
-        value={value}
-        onChange={handleChange}
-        placeholder="Search title or description…"
-        className="w-full flex-1 rounded-lg border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-auto"
-      />
-      <button
-        type="submit"
-        className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-      >
+      <div className="relative flex-1">
+        <svg
+          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          id="directory-search"
+          type="search"
+          value={value}
+          onChange={handleChange}
+          placeholder="Search events by title or description…"
+          className={inputClassName(false, "pl-10 min-h-[44px]")}
+        />
+      </div>
+      <Button type="submit" className="min-h-[44px] px-6">
         Search
-      </button>
+      </Button>
     </form>
   );
 }
