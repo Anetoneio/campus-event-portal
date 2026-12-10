@@ -1,21 +1,17 @@
-"use client";
-
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import Card from "@/components/ui/Card";
+import { buttonClasses } from "@/components/ui/Button";
 
 export default function EmptyState() {
-  const pathname = usePathname();
-  const router = useRouter();
-
   return (
-    <section className="flex flex-col items-center justify-center py-20 text-center">
-      <h2 className="text-lg font-semibold">No events match your filters.</h2>
-      <p className="mt-2 text-gray-600">Try broadening your search or clearing the filters.</p>
-      <button
-        onClick={() => router.replace(pathname)}
-        className="mt-6 rounded-lg border border-blue-600 bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-      >
+    <Card className="border-dashed px-6 py-16 text-center">
+      <h2 className="text-lg font-semibold text-text">No events match</h2>
+      <p className="mt-2 text-sm text-muted">
+        Try broadening your search or clearing the category filter.
+      </p>
+      <Link href="/" className={buttonClasses("primary", "mt-6")}>
         Clear filters
-      </button>
-    </section>
+      </Link>
+    </Card>
   );
 }

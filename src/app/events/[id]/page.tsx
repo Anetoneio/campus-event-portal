@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { verifyToken } from "@/lib/auth/session";
 import { eventService } from "@/server/services/eventService";
@@ -33,22 +34,7 @@ export default async function EventDetailPage({
     event = await eventService.getEventById(id, viewerUserId);
   } catch (err) {
     if (err instanceof AppError && err.status === 404) {
-      return (
-        <main className="mx-auto max-w-3xl px-4 py-20 text-center">
-          <Card className="p-8">
-            <h1 className="text-xl font-bold text-text">Event not found</h1>
-            <p className="mt-2 text-sm text-muted">
-              This event is not published, does not exist, or you are not its organiser.
-            </p>
-            <Link
-              href="/"
-              className="mt-6 inline-flex min-h-[42px] items-center rounded-control bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              Back to events
-            </Link>
-          </Card>
-        </main>
-      );
+      notFound();
     }
     throw err;
   }

@@ -63,7 +63,7 @@ export default async function OrganiserDashboardPage() {
             Create your first campus event draft to get started.
           </p>
           <Link href="/organiser/events/new" className={buttonClasses("primary", "mt-6")}>
-            New event
+            Create event
           </Link>
         </Card>
       ) : (

@@ -5,6 +5,7 @@ import { requireOrganiserPage } from "@/lib/auth/organiserPage";
 import { formatEventDate, formatEventTime } from "@/lib/format";
 import { eventService } from "@/server/services/eventService";
 import Card from "@/components/ui/Card";
+import { buttonClasses } from "@/components/ui/Button";
 import {
   OrganiserForbidden,
   OrganiserNotFound,
@@ -60,6 +61,9 @@ export default async function EventRegistrationsPage({
           <p className="mt-2 text-sm text-muted">
             Active student registrations for this event will appear here.
           </p>
+          <Link href="/organiser" className={buttonClasses("secondary", "mt-6")}>
+            Back to dashboard
+          </Link>
         </Card>
       ) : (
         <>
