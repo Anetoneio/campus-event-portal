@@ -3,7 +3,7 @@
 A responsive web app where students discover campus events and register, and organisers create
 and manage events and registrations. Built for the GDG on Campus VIT Bhopal web-team task round.
 
-**Live demo:** https://campus-event-portal-two.vercel.app  |  **Demo video:** <add Drive link>
+**Live demo:** https://campus-event-portal-two.vercel.app  
 
 ## Features
 - Event directory with search and category filter (upcoming, published events only)
