@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
+import { Field, Input, fieldDescribedBy } from "@/components/ui/Field";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -40,65 +43,68 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-6">
-      <div className="max-w-md w-full">
-        <h1 className="mb-6 text-3xl font-bold tracking-tight">Sign in</h1>
+    <main className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6">
+      <Card className="w-full max-w-md p-6 sm:p-8">
+        <div className="mb-6 text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-text">Sign in</h1>
+          <p className="mt-1.5 text-sm text-muted">
+            Welcome back. Enter your credentials to continue.
+          </p>
+        </div>
+
         {serverError && (
-          <div className="mb-4 p-3 rounded-lg border border-red-500 bg-red-50 text-red-800 text-sm">
+          <div
+            role="alert"
+            className="mb-5 rounded-control border border-red-200 bg-danger-bg p-3 text-sm text-danger"
+          >
             {serverError}
           </div>
         )}
-        <form onSubmit={submit} className="space-y-5">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-1">
-              Email
-            </label>
-            <input
+
+        <form onSubmit={submit} className="space-y-4">
+          <Field id="email" label="Email" error={fieldErrors.email}>
+            <Input
               id="email"
               name="email"
+              type="email"
               autoComplete="email"
               required
+              hasError={Boolean(fieldErrors.email)}
+              aria-describedby={fieldDescribedBy("email", fieldErrors.email)}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2"
             />
-            {fieldErrors.email && (
-              <p className="mt-1 text-sm text-red-600">{fieldErrors.email}</p>
-            )}
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-1">
-              Password
-            </label>
-            <input
+          </Field>
+
+          <Field id="password" label="Password" error={fieldErrors.password}>
+            <Input
               id="password"
               name="password"
               type="password"
               autoComplete="current-password"
               required
+              hasError={Boolean(fieldErrors.password)}
+              aria-describedby={fieldDescribedBy("password", fieldErrors.password)}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2"
             />
-            {fieldErrors.password && (
-              <p className="mt-1 text-sm text-red-600">{fieldErrors.password}</p>
-            )}
-          </div>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full flex justify-center py-2.5 rounded-lg bg-primary text-white font-semibold disabled:opacity-60"
-          >
+          </Field>
+
+          <Button type="submit" loading={submitting} className="mt-2 w-full min-h-[44px]">
             {submitting ? "Signing in..." : "Sign in"}
-          </button>
-          <p className="text-sm text-muted-foreground text-center">
+          </Button>
+
+          <p className="pt-2 text-center text-sm text-muted">
             Don&rsquo;t have an account?{" "}
-            <Link href="/signup" className="font-medium hover:underline">
+            <Link
+              href="/signup"
+              className="font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+            >
               Sign up
             </Link>
           </p>
         </form>
-      </div>
+      </Card>
     </main>
   );
 }

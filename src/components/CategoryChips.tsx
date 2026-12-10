@@ -32,19 +32,24 @@ export default function CategoryChips({ q, category }: CategoryChipsProps) {
   );
 
   return (
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by category">
+    <div
+      className="flex flex-wrap justify-center gap-2"
+      role="tablist"
+      aria-label="Filter by category"
+    >
       {CATEGORIES.map((chip) => {
         const active = category === chip.value;
         return (
           <button
             key={chip.value}
+            type="button"
             onClick={() => select(chip.value)}
             role="tab"
             aria-selected={active}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+            className={`min-h-[40px] rounded-pill border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
               active
-                ? "bg-blue-600 border-blue-600 text-white"
-                : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                ? "border-primary bg-primary text-white shadow-card"
+                : "border-border bg-surface text-text hover:bg-bg"
             }`}
           >
             {chip.label}
