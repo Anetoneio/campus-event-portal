@@ -10,27 +10,32 @@ export type NavbarUser = { id: string; name: string; email: string; role: string
 export default function Navbar({ user }: { user: NavbarUser }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
+  const isOpen = openPath === pathname;
+
   const signOut = async () => {
-    setIsOpen(false);
+    setOpenPath(null);
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
   };
 
-  // Close mobile menu on Escape and return focus to the menu button
+  // Close mobile menu on Escape and return focus to the menu button.
+  // isOpen is derived state (openPath === pathname), so the menu closes
+  // automatically on route change without an effect. Escape handling is a
+  // direct user interaction in a keydown listener.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
+      if (e.key === "Escape" && openPath === pathname) {
+        setOpenPath(null);
         menuButtonRef.current?.focus();
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [openPath, pathname]);
 
   const isHome = pathname === "/";
   const isLogin = pathname === "/login";
@@ -136,7 +141,7 @@ export default function Navbar({ user }: { user: NavbarUser }) {
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
             className="sm:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-control text-text hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            onClick={() => setIsOpen((prev) => !prev)}
+            onClick={() => setOpenPath(isOpen ? null : pathname)}
           >
             {isOpen ? (
               <svg
@@ -174,7 +179,7 @@ export default function Navbar({ user }: { user: NavbarUser }) {
           <Link
             href="/"
             aria-current={isHome ? "page" : undefined}
-            onClick={() => setIsOpen(false)}
+            onClick={() => setOpenPath(null)}
             className={`min-h-[44px] flex items-center px-4 text-sm font-medium ${isHome ? "text-primary" : "text-text"} hover:bg-bg`}
           >
             Events
@@ -185,7 +190,7 @@ export default function Navbar({ user }: { user: NavbarUser }) {
                 <Link
                   href="/my-registrations"
                   aria-current={pathname === "/my-registrations" ? "page" : undefined}
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => setOpenPath(null)}
                   className="min-h-[44px] flex items-center px-4 text-sm font-medium text-text hover:bg-bg"
                 >
                   My registrations
@@ -195,7 +200,7 @@ export default function Navbar({ user }: { user: NavbarUser }) {
                 <Link
                   href="/organiser"
                   aria-current={pathname === "/organiser" ? "page" : undefined}
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => setOpenPath(null)}
                   className="min-h-[44px] flex items-center px-4 text-sm font-medium text-text hover:bg-bg"
                 >
                   Dashboard
@@ -219,7 +224,7 @@ export default function Navbar({ user }: { user: NavbarUser }) {
             <>
               <Link
                 href="/login"
-                onClick={() => setIsOpen(false)}
+                onClick={() => setOpenPath(null)}
                 className={buttonClasses("secondary", "w-full justify-center px-4 text-sm")}
                 aria-current={isLogin ? "page" : undefined}
               >
@@ -227,7 +232,7 @@ export default function Navbar({ user }: { user: NavbarUser }) {
               </Link>
               <Link
                 href="/signup"
-                onClick={() => setIsOpen(false)}
+                onClick={() => setOpenPath(null)}
                 className={buttonClasses("primary", "w-full justify-center px-4 text-sm")}
                 aria-current={isSignup ? "page" : undefined}
               >

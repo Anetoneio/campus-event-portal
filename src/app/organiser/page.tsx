@@ -110,6 +110,12 @@ export default async function OrganiserDashboardPage() {
                           >
                             Registrations
                           </Link>
+                          <Link
+                            href={`/events/${event.id}`}
+                            className={buttonClasses("secondary", "min-h-[40px] px-3 py-1.5")}
+                          >
+                            View
+                          </Link>
                           {event.status === "DRAFT" && <PublishButton eventId={event.id} />}
                         </div>
                       </td>
@@ -147,6 +153,12 @@ export default async function OrganiserDashboardPage() {
                       className={buttonClasses("secondary", "min-h-[40px] px-3 py-1.5")}
                     >
                       Registrations
+                    </Link>
+                    <Link
+                      href={`/events/${event.id}`}
+                      className={buttonClasses("secondary", "min-h-[40px] px-3 py-1.5")}
+                    >
+                      View
                     </Link>
                     {event.status === "DRAFT" && <PublishButton eventId={event.id} />}
                   </div>
