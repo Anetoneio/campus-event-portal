@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import { cache, Suspense } from "react";
 import { cookies } from "next/headers";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Navbar, { type NavbarUser } from "@/components/Navbar";
 import { verifyToken } from "@/lib/auth/session";
 import { authService } from "@/server/services/authService";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-sans-google",
   subsets: ["latin"],
 });
 
@@ -44,6 +39,22 @@ async function getSessionUser(): Promise<NavbarUser> {
   }
 }
 
+function NavbarSkeleton() {
+  return (
+    <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <span className="text-lg font-bold tracking-tight text-text">
+          Campus Event Portal
+        </span>
+        <div
+          aria-hidden="true"
+          className="h-8 w-36 animate-pulse rounded-pill bg-border/80"
+        />
+      </div>
+    </header>
+  );
+}
+
 async function NavbarWithSession() {
   const user = await getSessionUser();
   return <Navbar user={user} />;
@@ -53,10 +64,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <Suspense fallback={<Navbar user={null} />}>
+      <body className="min-h-full flex flex-col bg-bg text-text">
+        <Suspense fallback={<NavbarSkeleton />}>
           <NavbarWithSession />
         </Suspense>
         {children}
