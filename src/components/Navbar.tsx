@@ -1,31 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-type User = { id: string; name: string; email: string; role: string } | null;
+export type NavbarUser = { id: string; name: string; email: string; role: string } | null;
 
-export default function Navbar() {
-  const [user, setUser] = useState<User>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    fetch("/api/auth/me")
-      .then(async (res) => {
-        const body = await res.json();
-        if (mounted) setUser(body?.data ?? null);
-      })
-      .catch(() => {
-        if (mounted) setUser(null);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+export default function Navbar({ user }: { user: NavbarUser }) {
+  const router = useRouter();
 
   const signOut = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
+    router.push("/");
+    router.refresh();
   };
 
   return (
@@ -50,7 +36,7 @@ export default function Navbar() {
                   Dashboard
                 </Link>
               )}
-              <span className="hidden sm:inline text-sm text-muted-foreground">{user.email}</span>
+              <span className="hidden sm:inline text-sm text-muted-foreground">{user.name}</span>
               <button
                 onClick={signOut}
                 className="text-sm font-medium underline underline-offset-4 text-destructive hover:text-destructive"

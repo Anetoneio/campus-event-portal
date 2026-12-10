@@ -25,7 +25,8 @@ export default function LoginPage() {
       });
       const json = await res.json();
       if (res.ok) {
-        router.replace("/");
+        router.push("/");
+        router.refresh();
       } else if (res.status === 400 && json.error?.fields) {
         setFieldErrors(json.error.fields as Record<string, string>);
       } else {
