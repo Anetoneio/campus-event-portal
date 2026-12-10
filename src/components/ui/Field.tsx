@@ -16,7 +16,7 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 export function Input({ hasError = false, className = "", ...props }: InputProps) {
-  return <input className={inputClassName(hasError, className)} {...props} />;
+  return <input className={inputClassName(hasError, className)} aria-invalid={hasError || undefined} {...props} />;
 }
 
 type FieldProps = {

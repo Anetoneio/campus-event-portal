@@ -133,6 +133,7 @@ export default function EventForm({ mode, eventId, initialValues }: EventFormPro
             rows={4}
             required
             aria-describedby={fieldDescribedBy("event-description", fieldErrors.description)}
+            aria-invalid={Boolean(fieldErrors.description) || undefined}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className={inputClassName(Boolean(fieldErrors.description), "min-h-[112px] py-2.5")}
@@ -145,6 +146,7 @@ export default function EventForm({ mode, eventId, initialValues }: EventFormPro
               id="event-category"
               name="category"
               aria-describedby={fieldDescribedBy("event-category", fieldErrors.category)}
+              aria-invalid={Boolean(fieldErrors.category) || undefined}
               value={category}
               onChange={(e) => setCategory(e.target.value as EventFormValues["category"])}
               className={inputClassName(Boolean(fieldErrors.category))}

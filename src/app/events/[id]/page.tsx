@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -8,6 +9,10 @@ import RegisterButton from "@/components/RegisterButton";
 import Card from "@/components/ui/Card";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import SeatsBadge from "@/components/ui/SeatsBadge";
+
+export const metadata: Metadata = {
+  title: "Event details",
+};
 
 export default async function EventDetailPage({
   params,
@@ -51,7 +56,7 @@ export default async function EventDetailPage({
   });
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       <Link
         href="/"
         className="inline-flex min-h-[40px] items-center gap-1.5 rounded-control text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -152,6 +157,6 @@ export default async function EventDetailPage({
           </Card>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

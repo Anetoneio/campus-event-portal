@@ -10,7 +10,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { buttonClasses } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
-  title: "Organiser Dashboard | Campus Event Portal",
+  title: "Organiser Dashboard",
 };
 
 function CapacityBar({ registered, capacity }: { registered: number; capacity: number }) {
@@ -43,7 +43,7 @@ export default async function OrganiserDashboardPage() {
   const events = await eventService.listOrganiserEvents(auth.userId);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-text">Organiser Dashboard</h1>
@@ -156,6 +156,6 @@ export default async function OrganiserDashboardPage() {
           </ul>
         </>
       )}
-    </main>
+    </div>
   );
 }

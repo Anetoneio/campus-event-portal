@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { querySchema } from "../lib/validation/query";
 import { eventService } from "../server/services/eventService";
 import SearchBar from "../components/SearchBar";
@@ -8,6 +9,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 const PAGE_SIZE = 12;
+
+export const metadata: Metadata = {
+  title: "Home",
+};
 
 export default async function DirectoryPage({
   searchParams,
@@ -44,7 +49,7 @@ export default async function DirectoryPage({
   }
 
   return (
-    <main className="flex-1">
+    <div className="flex-1">
       <section className="border-b border-border bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8">
           <h1 className="text-3xl font-bold tracking-tight text-text sm:text-4xl">
@@ -96,7 +101,7 @@ export default async function DirectoryPage({
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }
 

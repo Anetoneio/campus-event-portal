@@ -6,7 +6,7 @@ import { OrganiserForbidden } from "@/components/OrganiserStatusView";
 import EventForm from "@/components/EventForm";
 
 export const metadata: Metadata = {
-  title: "New Event | Campus Event Portal",
+  title: "New Event",
 };
 
 async function NewEventContent() {
@@ -19,7 +19,7 @@ async function NewEventContent() {
 
 export default function NewEventPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       <Link
         href="/organiser"
         className="inline-flex min-h-[40px] items-center rounded-control text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -33,6 +33,6 @@ export default function NewEventPage() {
       <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-card bg-border/60" />}>
         <NewEventContent />
       </Suspense>
-    </main>
+    </div>
   );
 }

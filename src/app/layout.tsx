@@ -13,7 +13,10 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Campus Event Portal",
+  title: {
+    default: "Campus Events",
+    template: "%s | Campus Events",
+  },
   description: "Discover and register for campus events",
 };
 
@@ -67,10 +70,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakartaSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-text">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-surface focus:text-text focus:border focus:border-primary focus:rounded-control focus:outline-none"
+        >
+          Skip to content
+        </a>
         <Suspense fallback={<NavbarSkeleton />}>
           <NavbarWithSession />
         </Suspense>
-        {children}
+        <main id="main-content" tabIndex={-1} className="flex-1">
+          {children}
+        </main>
       </body>
     </html>
   );

@@ -43,7 +43,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6">
+    <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6">
       <Card className="w-full max-w-md p-6 sm:p-8">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-text">Sign in</h1>
@@ -105,6 +105,6 @@ export default function LoginPage() {
           </p>
         </form>
       </Card>
-    </main>
+    </div>
   );
 }

@@ -12,7 +12,7 @@ import {
 } from "@/components/OrganiserStatusView";
 
 export const metadata: Metadata = {
-  title: "Event Registrations | Campus Event Portal",
+  title: "Event Registrations",
 };
 
 export default async function EventRegistrationsPage({
@@ -43,7 +43,7 @@ export default async function EventRegistrationsPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       <Link
         href="/organiser"
         className="inline-flex min-h-[40px] items-center rounded-control text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -81,7 +81,7 @@ export default async function EventRegistrationsPage({
                   {registrations.map((reg) => (
                     <tr key={reg.email} className="hover:bg-bg/50 transition-colors">
                       <td className="px-5 py-3.5 font-medium text-text">{reg.name}</td>
-                      <td className="px-5 py-3.5 text-muted">{reg.email}</td>
+                      <td className="px-5 py-3.5 text-muted break-words max-w-xs">{reg.email}</td>
                       <td className="px-5 py-3.5 text-muted">
                         {formatEventDate(reg.registeredAt)} &bull; {formatEventTime(reg.registeredAt)}
                       </td>
@@ -107,6 +107,6 @@ export default async function EventRegistrationsPage({
           </ul>
         </>
       )}
-    </main>
+    </div>
   );
 }

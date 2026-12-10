@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,6 +8,10 @@ import RegisterButton from "@/components/RegisterButton";
 import Card from "@/components/ui/Card";
 import CategoryBadge from "@/components/ui/CategoryBadge";
 import { buttonClasses } from "@/components/ui/Button";
+
+export const metadata: Metadata = {
+  title: "My Registrations",
+};
 
 export default async function MyRegistrationsPage() {
   const cookieStore = await cookies();
@@ -36,7 +41,7 @@ export default async function MyRegistrationsPage() {
   const registrations = await registrationService.listMyRegistrations(session.userId);
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="text-2xl font-bold tracking-tight text-text">My Registrations</h1>
       <p className="mt-1 text-sm text-muted">
         Events you are currently registered for.
@@ -94,6 +99,6 @@ export default async function MyRegistrationsPage() {
           })}
         </ul>
       )}
-    </main>
+    </div>
   );
 }

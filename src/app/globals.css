@@ -6,7 +6,7 @@
   --color-text: #1F2937;
   --color-muted: #6B7280;
   --color-border: #E5E7EB;
-  --color-primary: #1A73E8;
+  --color-primary: #1965D8;
   --color-primary-hover: #1557B0;
   --color-success: #15803D;
   --color-success-bg: #DCFCE7;
@@ -47,4 +47,15 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

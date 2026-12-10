@@ -46,7 +46,7 @@ export default function SignupPage() {
   const passwordHint = "At least 8 characters, with at least one letter and one number.";
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6">
+    <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6">
       <Card className="w-full max-w-md p-6 sm:p-8">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-text">Create account</h1>
@@ -130,6 +130,6 @@ export default function SignupPage() {
           </p>
         </form>
       </Card>
-    </main>
+    </div>
   );
 }
